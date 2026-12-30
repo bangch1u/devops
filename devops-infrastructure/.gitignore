@@ -1,0 +1,4 @@
+# Ignore real environment secrets and SSL private keys
+environments/*/.env
+configs/nginx/certs/*
+!configs/nginx/certs/.gitkeep

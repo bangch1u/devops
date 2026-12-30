@@ -1,0 +1,25 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${PORTAINER_EDGE_PORT:-8000}:8000"
+      - "${PORTAINER_HTTPS_PORT:-9443}:9443"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - devops-net
+
+volumes:
+  portainer_data:
+    name: portainer_data
+
+networks:
+  devops-net:
+    external: true
+    name: ${DOCKER_NETWORK:-devops-net}

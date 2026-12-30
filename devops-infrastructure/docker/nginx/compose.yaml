@@ -1,0 +1,29 @@
+services:
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx-proxy
+    restart: unless-stopped
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    volumes:
+      - ../../configs/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../../configs/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ../../configs/nginx/certs:/etc/nginx/certs:ro
+      - nginx_logs:/var/log/nginx
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - devops-net
+
+volumes:
+  nginx_logs:
+    name: nginx_logs
+
+networks:
+  devops-net:
+    external: true
+    name: ${DOCKER_NETWORK:-devops-net}
